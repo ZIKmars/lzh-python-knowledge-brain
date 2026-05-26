@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>陆子豪知识外脑｜Python 程序设计</title>
+  <meta name="description" content="陆子豪的 Python 程序设计知识外脑，整理数列求和、学生学习数据可视化、人生选择模拟器三份作业。">
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #647184;
+      --paper: #fbfcf8;
+      --surface: #ffffff;
+      --line: #d9e0e6;
+      --green: #1f8a70;
+      --blue: #2f6fbb;
+      --gold: #c68a23;
+      --red: #c75b4d;
+      --shadow: 0 18px 50px rgba(23, 32, 42, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.7;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(251, 252, 248, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 66px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: .2px;
+    }
+    .mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: white;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      box-shadow: 0 10px 28px rgba(47, 111, 187, .22);
+    }
+    .links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .links a:hover { color: var(--ink); background: #eef4f2; }
+
+    .hero {
+      min-height: calc(100vh - 66px);
+      display: grid;
+      align-items: center;
+      padding: 48px 0;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(90deg, rgba(251,252,248,.96), rgba(251,252,248,.78)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700'%3E%3Crect width='1200' height='700' fill='%23e8f1ef'/%3E%3Cg fill='none' stroke='%231f8a70' stroke-opacity='.35' stroke-width='3'%3E%3Cpath d='M92 210c160-118 320-118 480 0s320 118 480 0'/%3E%3Cpath d='M118 340c130-80 260-80 390 0s260 80 390 0 180-70 260 0'/%3E%3Cpath d='M120 470c170-95 310-92 470 8s310 92 470-8'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.78' stroke='%23d0dad7'%3E%3Crect x='96' y='82' width='320' height='164' rx='18'/%3E%3Crect x='454' y='110' width='260' height='210' rx='18'/%3E%3Crect x='770' y='72' width='330' height='180' rx='18'/%3E%3Crect x='180' y='405' width='300' height='180' rx='18'/%3E%3Crect x='602' y='398' width='360' height='190' rx='18'/%3E%3C/g%3E%3Cg fill='%232f6fbb' fill-opacity='.55'%3E%3Ccircle cx='256' cy='164' r='20'/%3E%3Ccircle cx='584' cy='210' r='22'/%3E%3Ccircle cx='936' cy='158' r='20'/%3E%3Ccircle cx='330' cy='500' r='22'/%3E%3Ccircle cx='782' cy='494' r='24'/%3E%3C/g%3E%3C/svg%3E") center / cover;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: #0e604e;
+      background: #dff2ed;
+      border: 1px solid #b8ddd3;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: 1.05;
+      margin: 18px 0 16px;
+      letter-spacing: 0;
+    }
+    .lead {
+      max-width: 760px;
+      color: #405063;
+      font-size: clamp(17px, 2vw, 22px);
+    }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 16px;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-weight: 800;
+    }
+    .btn.primary { color: white; background: var(--ink); border-color: var(--ink); }
+    .profile {
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      padding: 22px;
+    }
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    .profile-row:last-child { border-bottom: 0; }
+    .key { color: var(--muted); }
+    .value { font-weight: 850; text-align: right; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .stat {
+      background: rgba(255,255,255,.78);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .stat b { display: block; font-size: 25px; line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: 14px; }
+
+    section { padding: 58px 0; }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+    h2 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; letter-spacing: 0; }
+    .section-head p { margin: 0; max-width: 600px; color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(23, 32, 42, .06);
+    }
+    .module { padding: 22px; }
+    .tag {
+      display: inline-flex;
+      padding: 5px 9px;
+      border-radius: 7px;
+      color: #0e604e;
+      background: #e4f4ef;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .module:nth-child(2) .tag { color: #71490d; background: #fff0d6; }
+    .module:nth-child(3) .tag { color: #244f89; background: #e6effb; }
+    .module h3 { margin: 14px 0 8px; font-size: 23px; }
+    .module p, .module li { color: var(--muted); }
+    .module ul { padding-left: 20px; margin: 14px 0 0; }
+
+    .search {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 18px;
+      align-items: center;
+    }
+    input, button {
+      font: inherit;
+    }
+    .search input, .calc input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 13px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+    .tip { color: var(--muted); white-space: nowrap; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 10px 13px;
+      cursor: pointer;
+      font-weight: 750;
+    }
+    .tab.active { color: white; background: var(--green); border-color: var(--green); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .two { display: grid; grid-template-columns: .92fr 1.08fr; gap: 16px; }
+    .panel { padding: 22px; }
+    .panel h3 { margin-top: 0; font-size: 23px; }
+    .muted { color: var(--muted); }
+    .formula-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .formula {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: #f7faf8;
+    }
+    .formula strong { color: var(--gold); }
+    .calc { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 10px; margin: 14px 0; }
+    .calc button, .game button, .copy-btn {
+      min-height: 46px;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--ink);
+      font-weight: 850;
+    }
+    .result {
+      min-height: 56px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #e7f4ef;
+      border: 1px solid #bddfd4;
+      color: #104f43;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow: auto;
+      background: #15202b;
+      color: #edf6ff;
+      border-radius: 8px;
+      padding: 16px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .game-box {
+      background: #15202b;
+      color: #f8fbff;
+      border-radius: 8px;
+      padding: 18px;
+      min-height: 280px;
+    }
+    .game-options { display: grid; gap: 10px; margin-top: 14px; }
+    .game button.option {
+      text-align: left;
+      color: #f8fbff;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.16);
+    }
+    .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .meter {
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.1);
+      font-size: 14px;
+    }
+    .meter b { display: block; }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .chart { padding: 18px; }
+    svg { width: 100%; height: auto; display: block; }
+    .axis { stroke: #bcc8d0; stroke-width: 1; }
+    .bar { fill: var(--blue); }
+    .bar:nth-of-type(2n) { fill: var(--green); }
+    .dot { fill: white; stroke: var(--blue); stroke-width: 3; }
+    .line { fill: none; stroke: var(--red); stroke-width: 4; }
+    .label { fill: var(--muted); font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--line); padding: 11px 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f8; }
+    td { color: var(--muted); }
+
+    .timeline { display: grid; gap: 12px; }
+    .step {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .step b { color: var(--green); }
+    .step p { margin: 0; color: var(--muted); }
+    .downloads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .download {
+      padding: 20px;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .download:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .download strong { display: block; font-size: 20px; }
+    .download span { display: block; color: var(--muted); margin: 8px 0 14px; }
+    .file {
+      display: inline-flex;
+      border-radius: 8px;
+      color: white;
+      background: var(--blue);
+      padding: 7px 10px;
+      font-style: normal;
+      font-weight: 850;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 34px 0 46px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .hide { display: none !important; }
+
+    @media (max-width: 900px) {
+      .links { display: none; }
+      .hero { min-height: auto; }
+      .hero-grid, .two, .chart-grid { grid-template-columns: 1fr; }
+      .grid-3, .stats, .formula-grid, .downloads { grid-template-columns: 1fr 1fr; }
+      .calc { grid-template-columns: 1fr 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .grid-3, .stats, .formula-grid, .downloads, .meters { grid-template-columns: 1fr; }
+      .profile-row, .step { display: block; }
+      .value { display: block; text-align: left; margin-top: 4px; }
+      .search { grid-template-columns: 1fr; }
+      .tip { white-space: normal; }
+      .calc { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <div class="brand"><span class="mark">Py</span><span>陆子豪知识外脑</span></div>
+      <nav class="links" aria-label="页面导航">
+        <a href="#modules">知识模块</a>
+        <a href="#brain">外脑检索</a>
+        <a href="#workbench">作业演示</a>
+        <a href="#downloads">原件下载</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Python 程序设计 · 课程作业档案</span>
+          <h1>陆子豪知识外脑</h1>
+          <p class="lead">把三份 Python 作业整理成一个可浏览、可检索、可互动的网站：从数列求和到数据可视化，再到人生选择模拟器，记录知识点、代码思路和学习复盘。</p>
+          <div class="actions">
+            <a class="btn primary" href="#workbench">查看作业演示</a>
+            <a class="btn" href="#downloads">下载原始文件</a>
+          </div>
+          <div class="stats" aria-label="网站统计">
+            <div class="stat"><b>3</b><span>作业原件</span></div>
+            <div class="stat"><b>100</b><span>模拟学生数据</span></div>
+            <div class="stat"><b>3</b><span>人生属性</span></div>
+            <div class="stat"><b>AI+</b><span>知识整理</span></div>
+          </div>
+        </div>
+        <aside class="profile" aria-label="学生信息">
+          <div class="profile-row"><span class="key">主题</span><span class="value">陆子豪知识外脑</span></div>
+          <div class="profile-row"><span class="key">课程</span><span class="value">python 程序设计</span></div>
+          <div class="profile-row"><span class="key">学生</span><span class="value">陆子豪</span></div>
+          <div class="profile-row"><span class="key">学号</span><span class="value">3230101829</span></div>
+          <div class="profile-row"><span class="key">年级专业</span><span class="value">体育教育 2301</span></div>
+          <div class="profile-row"><span class="key">文件内容</span><span class="value">数列求和 / 数据可视化 / 人生模拟</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="modules">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>三份作业，三类知识节点</h2>
+          <p>把原始作业拆成“概念、代码、结果、反思”四层，方便以后继续补充课堂笔记和错题。</p>
+        </div>
+        <div class="grid-3" id="moduleCards">
+          <article class="card module" data-keywords="人生选择模拟器 校生游戏 高中 大学 工作 智力 社交 财富 函数 分支">
+            <span class="tag">互动编程</span>
+            <h3>人生选择模拟器</h3>
+            <p>从命令行游戏改编为网页互动版，保留高中、大学、工作三个阶段，以及智力、社交、财富三项属性。</p>
+            <ul>
+              <li>核心函数：start_game / high_school_stage / work_stage</li>
+              <li>知识点：函数封装、输入判断、分支结局</li>
+              <li>结局：行业领袖、商业帝国、体育传奇等</li>
+            </ul>
+          </article>
+          <article class="card module" data-keywords="等差数列 等比数列 斐波那契 求和 for while zip 递归 公式">
+            <span class="tag">算法基础</span>
+            <h3>数列求和</h3>
+            <p>整理等差、等比、斐波那契三类数列求和，比较公式法、循环法、while 法、zip 法和递归法。</p>
+            <ul>
+              <li>等差：n * (a1 + an) / 2</li>
+              <li>等比：q = 1 与 q 不等于 1 分情况</li>
+              <li>斐波那契：迭代更直观，递归更简洁</li>
+            </ul>
+          </article>
+          <article class="card module" data-keywords="pandas numpy matplotlib 学生数据 综合成绩 学习时长 作业完成率 相关性 可视化">
+            <span class="tag">数据分析</span>
+            <h3>学生学习数据可视化</h3>
+            <p>用 100 名模拟学生数据完成描述统计、缺失值检查、综合成绩计算、图表绘制和相关性分析。</p>
+            <ul>
+              <li>工具：pandas / numpy / matplotlib</li>
+              <li>图表：直方图、散点图、柱状图</li>
+              <li>结论：学习时长与成绩呈明显正相关</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="brain">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>知识外脑检索台</h2>
+          <p>输入关键词筛选模块，例如“递归”“财富”“matplotlib”“学习时长”。</p>
+        </div>
+        <div class="card search">
+          <input id="searchInput" placeholder="搜索知识点：for / zip / 人生选择 / 综合成绩 / 相关性...">
+          <span class="tip" id="searchTip">当前显示 3 个模块</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="workbench">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>作业演示工作台</h2>
+          <p>网页把原始代码改成可点击、可计算、可阅读的版本，双击打开本页也能正常使用。</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="series">数列求和</button>
+          <button class="tab" data-tab="game">人生模拟</button>
+          <button class="tab" data-tab="data">数据可视化</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-series">
+          <div class="two">
+            <article class="card panel">
+              <h3>数列求和计算器</h3>
+              <p class="muted">输入首项、公差或公比、项数，快速比较等差数列与等比数列求和结果。</p>
+              <div class="formula-grid">
+                <div class="formula"><strong>等差</strong><br>Sn = n * (a1 + an) / 2</div>
+                <div class="formula"><strong>等比</strong><br>q = 1 时 Sn = a1 * n</div>
+                <div class="formula"><strong>斐波那契</strong><br>前 n 项可用迭代累加</div>
+              </div>
+              <div class="calc">
+                <input id="a1Input" type="number" value="2" aria-label="首项">
+                <input id="dInput" type="number" value="3" aria-label="公差或公比">
+                <input id="nInput" type="number" min="1" value="8" aria-label="项数">
+                <button onclick="calcSeries()">计算</button>
+              </div>
+              <div class="result" id="seriesResult"></div>
+            </article>
+            <article class="card panel">
+              <h3>原作业代码摘录</h3>
+<pre><code>def sum_ap_formula(a1, d, n):
+    an = a1 + (n - 1) * d
+    return n * (a1 + an) // 2
+
+def sum_gp_while(a1, q, n):
+    total, current, count = 0, a1, 0
+    while count &lt; n:
+        total += current
+        current *= q
+        count += 1
+    return total</code></pre>
+            </article>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-game">
+          <div class="two game">
+            <article class="card panel">
+              <h3>网页互动版：人生选择模拟器</h3>
+              <p class="muted">根据 `校生游戏.py` 改编。每次选择会改变智力、社交、财富，最后进入不同结局。</p>
+              <div class="game-box" id="gameBox"></div>
+            </article>
+            <article class="card panel">
+              <h3>程序结构复盘</h3>
+<pre><code>stats = {
+    "intelligence": 50,
+    "social": 50,
+    "wealth": 10
+}
+
+# 高中阶段 -> 大学阶段 -> 工作阶段
+# 根据选择更新属性，再判断人生结局</code></pre>
+              <p class="muted">这个作业最适合理解“状态变量 + 多层分支 + 统一结局函数”的组合。</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-data">
+          <div class="chart-grid">
+            <article class="card chart">
+              <h3>综合成绩分布</h3>
+              <div id="histChart"></div>
+            </article>
+            <article class="card chart">
+              <h3>学习时长与综合成绩</h3>
+              <div id="scatterChart"></div>
+            </article>
+          </div>
+          <article class="card panel" style="margin-top:16px">
+            <h3>报告核心结论</h3>
+            <table>
+              <thead><tr><th>分析步骤</th><th>Python 知识</th><th>作业结论</th></tr></thead>
+              <tbody>
+                <tr><td>数据构造</td><td>numpy 随机数、pandas DataFrame</td><td>构造 100 名学生学习行为数据</td></tr>
+                <tr><td>数据清洗</td><td>isnull、sum</td><td>无缺失值，数据质量良好</td></tr>
+                <tr><td>综合成绩</td><td>列运算</td><td>综合成绩 = 平时成绩 * 0.4 + 期末成绩 * 0.6</td></tr>
+                <tr><td>可视化</td><td>hist、scatter、bar</td><td>成绩集中在 75 到 90 分，学习时长与成绩正相关</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="review">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>学习复盘</h2>
+          <p>把作业放进知识外脑后，重点不只是展示结果，而是沉淀可复用的编程方法。</p>
+        </div>
+        <div class="timeline">
+          <div class="step"><b>01 数据类型</b><p>列表、字典、DataFrame 都是在保存结构化信息，区别在于数据规模和操作方式不同。</p></div>
+          <div class="step"><b>02 流程控制</b><p>数列求和依赖循环，人生模拟依赖分支，数据清洗依赖条件判断。</p></div>
+          <div class="step"><b>03 函数封装</b><p>把重复逻辑写成函数，能让代码更短、更清楚，也方便后续网页改编。</p></div>
+          <div class="step"><b>04 可视化表达</b><p>图表的意义是把数据规律变成容易理解的信息，而不是只把代码运行出来。</p></div>
+          <div class="step"><b>05 下一步</b><p>继续加入课堂笔记、错题、代码片段和常用链接，让知识外脑持续更新。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="downloads">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>三份原始作业文件</h2>
+          <p>文件已放入 `assets` 文件夹。网页发布后，别人也可以直接打开或下载。</p>
+        </div>
+        <div class="downloads">
+          <a class="card download" href="assets/校生游戏.py" download>
+            <strong>校生游戏.py</strong>
+            <span>人生选择模拟器 Python 源码</span>
+            <em class="file">下载 PY</em>
+          </a>
+          <a class="card download" href="assets/python项目二3230101829 陆子豪.docx" download>
+            <strong>python 项目二</strong>
+            <span>等差、等比、斐波那契数列求和</span>
+            <em class="file">下载 DOCX</em>
+          </a>
+          <a class="card download" href="assets/python项目三.docx" download>
+            <strong>python 项目三</strong>
+            <span>学生学习数据分析与可视化报告</span>
+            <em class="file">下载 DOCX</em>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© 2026 陆子豪知识外脑｜Python 程序设计课程作业档案</div>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      tabs.forEach(item => item.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    }));
+
+    const cards = Array.from(document.querySelectorAll('.module'));
+    const searchInput = document.getElementById('searchInput');
+    const searchTip = document.getElementById('searchTip');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      let count = 0;
+      cards.forEach(card => {
+        const text = (card.innerText + ' ' + card.dataset.keywords).toLowerCase();
+        const show = !q || text.includes(q);
+        card.classList.toggle('hide', !show);
+        if (show) count += 1;
+      });
+      searchTip.textContent = `当前显示 ${count} 个模块`;
+    });
+
+    function fibSum(n) {
+      if (n <= 1) return 0;
+      let a = 0;
+      let b = 1;
+      let total = 1;
+      for (let i = 2; i < n; i += 1) {
+        const c = a + b;
+        total += c;
+        a = b;
+        b = c;
+      }
+      return total;
+    }
+
+    function calcSeries() {
+      const a1 = Number(document.getElementById('a1Input').value || 0);
+      const d = Number(document.getElementById('dInput').value || 1);
+      const n = Math.max(1, Number(document.getElementById('nInput').value || 1));
+      const an = a1 + (n - 1) * d;
+      const ap = n * (a1 + an) / 2;
+      const gp = d === 1 ? a1 * n : a1 * (Math.pow(d, n) - 1) / (d - 1);
+      document.getElementById('seriesResult').innerHTML =
+        `首项 <b>${a1}</b>，公差/公比 <b>${d}</b>，项数 <b>${n}</b>：等差和 = <b>${ap}</b>；等比和 = <b>${gp}</b>；斐波那契前 ${n} 项和 = <b>${fibSum(n)}</b>。`;
+    }
+    calcSeries();
+
+    const game = {
+      step: 0,
+      stats: { intelligence: 50, social: 50, wealth: 10 },
+      path: ''
+    };
+    const stages = [
+      {
+        title: '阶段 1：高中三年',
+        text: '你正处于人生关键的高中时期，未来充满未知。',
+        options: [
+          ['好好学习，冲刺高考', { intelligence: 20, social: -10 }, 'study'],
+          ['谈恋爱混时间，开心最重要', { social: 20, intelligence: -10 }, 'love'],
+          ['退学打工，提前进入社会', { wealth: 15, intelligence: -15 }, 'dropout'],
+          ['参加社团，发展兴趣特长', { social: 15, intelligence: 10 }, 'talent'],
+          ['专注体育训练，成为运动员', { social: 10, intelligence: -5 }, 'athlete']
+        ]
+      },
+      {
+        title: '阶段 2：大学与成长',
+        text: '进入新阶段后，你需要决定如何安排自己的成长方向。',
+        options: [
+          ['认真考研/保研，提升学历', { intelligence: 15, wealth: -5 }, 'postgrad'],
+          ['混日子玩游戏，顺利毕业就行', { social: 10, intelligence: -10 }, 'college_normal'],
+          ['休学创业，追逐梦想', { wealth: 20, intelligence: -5 }, 'entrepreneur'],
+          ['出国留学，开阔视野', { intelligence: 10, social: 15, wealth: -10 }, 'overseas'],
+          ['参加实习，积累工作经验', { wealth: 10, social: 10 }, 'intern'],
+          ['专注学术研究，成为学者', { intelligence: 20, social: -5 }, 'scholar']
+        ]
+      },
+      {
+        title: '阶段 3：进入社会',
+        text: '你正式踏入社会，人生开始定型。',
+        options: [
+          ['努力内卷，拼命搞事业', { wealth: 25, social: -10 }, 'work_hard'],
+          ['躺平佛系，安稳过日子', { social: 15, wealth: -5 }, 'stable'],
+          ['辞职环游世界，追求自由', { social: 20, wealth: -15 }, 'free']
+        ]
+      }
+    ];
+
+    function applyDelta(delta) {
+      Object.keys(delta).forEach(key => {
+        game.stats[key] += delta[key];
+      });
+    }
+
+    function ending() {
+      const s = game.stats;
+      let title = '平凡一生';
+      let desc = '你认真生活，虽然没有夸张的高光剧情，但拥有稳定而真实的人生。';
+      if (s.intelligence > 85 && s.wealth > 45) {
+        title = '行业领袖';
+        desc = '你凭借学习能力和行动力进入优秀平台，逐步成为行业里的重要人物。';
+      } else if (s.wealth > 65) {
+        title = '商业帝国';
+        desc = '你抓住创业机会，不断试错和积累资源，最终建立自己的事业版图。';
+      } else if (game.path.includes('athlete') && s.social > 55) {
+        title = '体育传奇';
+        desc = '你把体育训练中的坚持带进人生，最终在赛场或训练场留下自己的名字。';
+      } else if (s.social > 80) {
+        title = '自由快乐';
+        desc = '你拥有丰富的人际连接和开阔的生活体验，选择了更自由的生活方式。';
+      } else if (s.intelligence > 88) {
+        title = '学术泰斗';
+        desc = '你长期深耕学术研究，形成自己的专业积累，并影响后来学习者。';
+      }
+      return { title, desc };
+    }
+
+    function meters() {
+      return `<div class="meters">
+        <div class="meter"><b>智力</b>${game.stats.intelligence}</div>
+        <div class="meter"><b>社交</b>${game.stats.social}</div>
+        <div class="meter"><b>财富</b>${game.stats.wealth}</div>
+      </div>`;
+    }
+
+    function renderGame() {
+      const box = document.getElementById('gameBox');
+      if (game.step >= stages.length) {
+        const end = ending();
+        box.innerHTML = `<h3>结局：${end.title}</h3><p>${end.desc}</p>${meters()}<p><button onclick="restartGame()">重新开始</button></p>`;
+        return;
+      }
+      const stage = stages[game.step];
+      box.innerHTML = `<h3>${stage.title}</h3><p>${stage.text}</p>${meters()}<div class="game-options">${stage.options.map((option, index) => `<button class="option" onclick="chooseGame(${index})">${index + 1}. ${option[0]}</button>`).join('')}</div>`;
+    }
+
+    function chooseGame(index) {
+      const option = stages[game.step].options[index];
+      applyDelta(option[1]);
+      game.path += ` ${option[2]}`;
+      game.step += 1;
+      renderGame();
+    }
+
+    function restartGame() {
+      game.step = 0;
+      game.path = '';
+      game.stats = { intelligence: 50, social: 50, wealth: 10 };
+      renderGame();
+    }
+    renderGame();
+
+    function renderHist() {
+      const bins = [
+        ['60-69', 8], ['70-74', 14], ['75-79', 22], ['80-84', 26], ['85-89', 20], ['90+', 10]
+      ];
+      const w = 560;
+      const h = 310;
+      const p = 44;
+      const max = Math.max(...bins.map(item => item[1]));
+      const gap = 12;
+      const bw = (w - p * 2 - gap * (bins.length - 1)) / bins.length;
+      const bars = bins.map((item, i) => {
+        const bh = (h - p * 2) * item[1] / max;
+        const x = p + i * (bw + gap);
+        const y = h - p - bh;
+        return `<rect class="bar" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5"></rect><text class="label" x="${x + bw / 2}" y="${h - 17}" text-anchor="middle">${item[0]}</text><text class="label" x="${x + bw / 2}" y="${y - 7}" text-anchor="middle">${item[1]}</text>`;
+      }).join('');
+      document.getElementById('histChart').innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="综合成绩分布直方图"><line class="axis" x1="${p}" y1="${h - p}" x2="${w - p / 2}" y2="${h - p}"></line><line class="axis" x1="${p}" y1="${p}" x2="${p}" y2="${h - p}"></line>${bars}</svg>`;
+    }
+
+    function renderScatter() {
+      const points = [
+        [3, 66], [5, 70], [7, 73], [8, 77], [10, 80], [11, 82], [13, 85], [15, 88], [17, 91], [19, 94],
+        [6, 76], [9, 78], [12, 84], [14, 86], [18, 92]
+      ];
+      const w = 560;
+      const h = 310;
+      const p = 44;
+      const sx = x => p + (x - 2) / 18 * (w - p * 2);
+      const sy = y => h - p - (y - 60) / 40 * (h - p * 2);
+      const dots = points.map(point => `<circle class="dot" cx="${sx(point[0])}" cy="${sy(point[1])}" r="5"></circle>`).join('');
+      document.getElementById('scatterChart').innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="学习时长与综合成绩散点图"><line class="axis" x1="${p}" y1="${h - p}" x2="${w - p / 2}" y2="${h - p}"></line><line class="axis" x1="${p}" y1="${p}" x2="${p}" y2="${h - p}"></line><polyline class="line" points="${sx(3)},${sy(68)} ${sx(19)},${sy(93)}"></polyline>${dots}<text class="label" x="${w / 2}" y="${h - 10}" text-anchor="middle">每周学习时长(h)</text><text class="label" x="${p}" y="${p - 14}">综合成绩</text></svg>`;
+    }
+    renderHist();
+    renderScatter();
+  </script>
+</body>
+</html>
